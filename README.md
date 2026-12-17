@@ -1,57 +1,75 @@
-# Backend Deployment Assessment
+﻿# Backend Deployment Assessment
 
 ## Project
-Infrastructure deployment for the MuchToDo Go REST API using Terraform, AWS EC2, Docker, Docker Compose and MongoDB.
+Deployment of the MuchToDo Go REST API using Terraform, AWS EC2, Docker, Docker Compose and MongoDB.
 
-## Architecture
-- AWS region: eu-west-1
-- VPC: 10.0.0.0/16
-- Bastion public IP: 108.128.96.51
-- Backend private IP: 10.0.11.43
-- MongoDB private IP: 10.0.11.60
-- Application Load Balancer: banks-assess-1-alb-1666701042.eu-west-1.elb.amazonaws.com
+## AWS Architecture
+- Region: eu-west-1
+- VPC CIDR: 10.0.0.0/16
+- Two public and two private subnets across two Availability Zones.
+- Internet Gateway and NAT Gateway.
+- Bastion host in a public subnet.
+- Backend and MongoDB EC2 instances in private subnets.
+- Application Load Balancer in public subnets.
+- Backend application port: 8080.
+- ALB listener: HTTP port 80.
+- Target group health check: /health.
 
 ## Repository Structure
-- `terraform/` - Infrastructure as Code and EC2 user-data scripts.
-- `cmd/` and `internal/` - Go application source.
-- `Dockerfile` - Multi-stage backend image build.
-- `docker-compose.yml` - Backend and MongoDB services.
-- `evidence/` - Assessment screenshots.
+- terraform/ - Terraform infrastructure configuration and user-data scripts.
+- cmd/ and internal/ - Go application source code.
+- Dockerfile - Multi-stage backend image.
+- docker-compose.yml - Backend and MongoDB services.
+- evidence/ - Deployment verification evidence.
 
 ## Prerequisites
-- AWS CLI configured with suitable permissions.
-- Terraform installed.
-- Docker and Docker Compose installed.
-- SSH key pair for EC2 access.
+- AWS CLI configured with appropriate permissions.
+- Terraform.
+- Docker and Docker Compose.
+- EC2 SSH key pair.
 
 ## Provision Infrastructure
-```bash
-cd terraform
-terraform init
-terraform validate
-terraform plan
-terraform apply
->>
->> Use `terraform.tfvars.example` as a reference and create your own `terraform.tfvars`. Never commit secrets.
->>
->> ## Build and Run
->> Create a local `.env` from `.env.example`, set the required values, then run:
->> ```bash
->> docker compose build
->> docker compose up -d
->> docker compose ps
->> docker compose logs -f backend
->> ```
->>
->> ## Deployment Status
->> AWS infrastructure was provisioned. SSH access to the backend instance was established, and MongoDB network connectivity was checked. Final application health and ALB response verification remain outstanding.
->>
->> ## Cleanup
->> ```bash
->> cd terraform
->> terraform destroy
->> ```
->> Review resources before confirming destruction.
->>
->> ## Security
->> Never commit `.env`, `terraform.tfvars`, Terraform state files, private keys, or AWS credentials.
+From the terraform directory, run:
+- terraform init
+- terraform validate
+- terraform plan
+- terraform apply
+
+Create your own terraform.tfvars using terraform.tfvars.example as a reference. Do not commit credentials or secrets.
+
+## Build and Run Locally
+Create a local .env file from .env.example and configure the required values.
+
+From the project root, run:
+- docker compose build
+- docker compose up -d
+- docker compose ps
+
+## Deployment Verification
+
+The AWS infrastructure was provisioned successfully using Terraform.
+
+The Go backend was built into a Docker image and deployed on the private backend EC2 instance. The backend successfully connected to the MongoDB instance.
+
+The public Application Load Balancer health endpoint was tested successfully.
+
+Endpoint:
+http://banks-assess-1-alb-1666701042.eu-west-1.elb.amazonaws.com/health
+
+HTTP status: 200 OK
+
+Response:
+{"cache":"disabled","database":"ok"}
+
+This confirms that the deployed backend is responding and its database connection is healthy.
+
+Verification evidence is stored in evidence/health-check.txt.
+
+## Cleanup
+To remove the provisioned AWS resources, run terraform destroy from the terraform directory. Review the resources before confirming destruction.
+
+## Security
+- Do not commit .env files containing secrets.
+- Do not commit real terraform.tfvars files.
+- Do not commit private SSH keys or AWS credentials.
+- Terraform state files are excluded from Git because they may contain sensitive information.
