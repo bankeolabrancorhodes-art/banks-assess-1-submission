@@ -1,0 +1,6 @@
+Deployment health check
+Date: 17 December 2026
+Endpoint: http://banks-assess-1-alb-1666701042.eu-west-1.elb.amazonaws.com/health
+HTTP Status: 200 OK
+Response: {"cache":"disabled","database":"ok"}
+Result: Backend and MongoDB health check passed through the public ALB.
